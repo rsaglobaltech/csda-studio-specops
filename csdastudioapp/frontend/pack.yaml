@@ -1,0 +1,822 @@
+# yaml-language-server: $schema=../../schemas/pack.schema.json
+schema_version: "1.1.0"
+
+metadata:
+  name: "CsdaStudioApp Frontend Domain Pack"
+  version: "0.1.0"
+  language: "en"
+  project_type: "frontend"
+
+variables:
+  required:
+    - PROJECT_NAME
+    - PROJECT_SLUG
+    - DOMAIN
+    - STACK
+    - API_STYLE
+    - TESTING
+
+requirements:
+  - id: REQ-001
+    title: "Open a pack.yaml from disk"
+    priority: Must
+    description: "A pack author can pick a local pack.yaml file and the studio loads it."
+    status: Draft
+
+  - id: REQ-002
+    title: "Validate the loaded pack against the schema"
+    priority: Must
+    description: "Schema violations and YAML parse errors are surfaced clearly, not swallowed."
+    status: Draft
+
+  - id: REQ-003
+    title: "Browse requirements as a list"
+    priority: Must
+    description: "After loading a pack the studio shows every requirement in a list view with id, title, priority and status."
+    status: Draft
+
+  - id: REQ-004
+    title: "Show a detail panel for any entity"
+    priority: Must
+    description: "Selecting a requirement, use case, command, aggregate or event opens a read-only detail panel."
+    status: Draft
+
+  - id: REQ-005
+    title: "Render the REQ → UC → CMD/AGG/EVT reference graph"
+    priority: Must
+    description: "The studio renders the pack's reference graph using Mermaid so the author can see the spine."
+    status: Draft
+
+  - id: REQ-006
+    title: "Highlight dangling references"
+    priority: Must
+    description: "A reference to a non-existent id is drawn as a missing node and listed in a diagnostics panel."
+    status: Draft
+
+  - id: REQ-007
+    title: "Surface scenario-quality lint findings"
+    priority: Must
+    description: "Scenario-quality issues from pack lint --strict are surfaced per scenario inside the studio."
+    status: Draft
+
+  - id: REQ-008
+    title: "Filter requirements by status"
+    priority: Should
+    description: "Users can quickly focus on requirements at a given status."
+    status: Draft
+
+  - id: REQ-009
+    title: "Search across all entities"
+    priority: Should
+    description: "A single search field returns every entity whose id or name matches the query."
+    status: Draft
+
+  - id: REQ-010
+    title: "Remember the last opened pack path"
+    priority: Should
+    description: "On re-opening the studio the user is offered to re-open the last pack they loaded."
+    status: Draft
+
+  - id: REQ-011
+    title: "Toggle between light and dark theme"
+    priority: Should
+    description: "The studio has a theme toggle whose choice persists across reloads."
+    status: Draft
+
+  - id: REQ-012
+    title: "Show an empty-state onboarding hint"
+    priority: Should
+    description: "First-time visitors with no pack loaded see a hint inviting them to load a pack.yaml."
+    status: Draft
+
+  - id: REQ-013
+    title: "Provide a keyboard shortcut for the file picker"
+    priority: Could
+    description: "Cmd+O / Ctrl+O opens the file picker so power users do not need the mouse."
+    status: Draft
+
+  - id: REQ-014
+    title: "Build a static-deployable production bundle"
+    priority: Must
+    description: "A production build produces a folder of static assets that runs unchanged from any static host."
+    status: Draft
+
+  - id: REQ-015
+    title: "Expose a health JSON for the deployment"
+    priority: Must
+    description: "The built site ships a /health.json endpoint reporting status UP so smoke tests can verify the deploy."
+    status: Draft
+
+bounded_contexts:
+  - id: BC-001
+    name: "Pack Browsing"
+    type: Core
+    responsibility: "Loading, validating and exploring the loaded pack.yaml inside the studio."
+    aggregates:
+      - PackDocument
+
+  - id: BC-002
+    name: "Pack Insights"
+    type: Core
+    responsibility: "Derived views over a loaded pack: reference graph, dangling references, scenario-quality findings."
+    aggregates:
+      - ReferenceGraph
+      - LintReport
+
+  - id: BC-003
+    name: "Studio Shell"
+    type: Supporting
+    responsibility: "Cross-cutting studio experience: preferences, shortcuts, empty state, deployment health."
+    aggregates:
+      - StudioShell
+
+use_cases:
+  - id: UC-001
+    name: "Load Pack From Disk"
+    actor: "Pack author"
+    requirement: REQ-001
+    command: LoadPackCommand
+    aggregate: PackDocument
+    emits:
+      - PackLoaded
+    scenarios:
+      - SCN-001
+    status: Draft
+
+  - id: UC-002
+    name: "Validate Loaded Pack"
+    actor: "Pack author"
+    requirement: REQ-002
+    command: ValidatePackCommand
+    aggregate: PackDocument
+    emits:
+      - PackValidationFailed
+    scenarios:
+      - SCN-002
+    status: Draft
+
+  - id: UC-003
+    name: "Browse Requirements"
+    actor: "Pack author"
+    requirement: REQ-003
+    query: BrowseRequirementsQuery
+    aggregate: PackDocument
+    emits:
+      - RequirementsListed
+    scenarios:
+      - SCN-003
+    status: Draft
+
+  - id: UC-004
+    name: "Show Entity Detail"
+    actor: "Pack author"
+    requirement: REQ-004
+    command: SelectEntityCommand
+    aggregate: PackDocument
+    emits:
+      - EntitySelected
+    scenarios:
+      - SCN-004
+    status: Draft
+
+  - id: UC-005
+    name: "Render Reference Graph"
+    actor: "Pack author"
+    requirement: REQ-005
+    command: RenderGraphCommand
+    aggregate: ReferenceGraph
+    emits:
+      - GraphRendered
+    scenarios:
+      - SCN-005
+    status: Draft
+
+  - id: UC-006
+    name: "Highlight Dangling References"
+    actor: "Pack author"
+    requirement: REQ-006
+    query: ListDanglingReferencesQuery
+    aggregate: ReferenceGraph
+    emits:
+      - DanglingReferencesDetected
+    scenarios:
+      - SCN-006
+    status: Draft
+
+  - id: UC-007
+    name: "Surface Scenario Lint"
+    actor: "Pack author"
+    requirement: REQ-007
+    command: RunScenarioLintCommand
+    aggregate: LintReport
+    emits:
+      - LintCompleted
+    scenarios:
+      - SCN-007
+    status: Draft
+
+  - id: UC-008
+    name: "Filter Requirements By Status"
+    actor: "Pack author"
+    requirement: REQ-008
+    command: ApplyStatusFilterCommand
+    aggregate: PackDocument
+    emits:
+      - StatusFilterApplied
+    scenarios:
+      - SCN-008
+    status: Draft
+
+  - id: UC-009
+    name: "Search Entities"
+    actor: "Pack author"
+    requirement: REQ-009
+    query: SearchEntitiesQuery
+    aggregate: PackDocument
+    emits:
+      - SearchExecuted
+    scenarios:
+      - SCN-009
+    status: Draft
+
+  - id: UC-010
+    name: "Remember Last Pack Path"
+    actor: "Pack author"
+    requirement: REQ-010
+    command: RememberLastPathCommand
+    aggregate: StudioShell
+    emits:
+      - LastPathRemembered
+    scenarios:
+      - SCN-010
+    status: Draft
+
+  - id: UC-011
+    name: "Toggle Theme"
+    actor: "Pack author"
+    requirement: REQ-011
+    command: ToggleThemeCommand
+    aggregate: StudioShell
+    emits:
+      - ThemeToggled
+    scenarios:
+      - SCN-011
+    status: Draft
+
+  - id: UC-012
+    name: "Show Empty State"
+    actor: "Pack author"
+    requirement: REQ-012
+    query: ShowEmptyStateQuery
+    aggregate: StudioShell
+    emits:
+      - EmptyStateShown
+    scenarios:
+      - SCN-012
+    status: Draft
+
+  - id: UC-013
+    name: "Open File Picker With Shortcut"
+    actor: "Pack author"
+    requirement: REQ-013
+    command: OpenFilePickerCommand
+    aggregate: StudioShell
+    emits:
+      - PickerOpened
+    scenarios:
+      - SCN-013
+    status: Draft
+
+  - id: UC-014
+    name: "Produce A Static Build"
+    actor: "Release engineer"
+    requirement: REQ-014
+    command: BuildStaticBundleCommand
+    aggregate: StudioShell
+    emits:
+      - StaticBundleProduced
+    scenarios:
+      - SCN-014
+    status: Draft
+
+  - id: UC-015
+    name: "Report Deployment Health"
+    actor: "Smoke test"
+    requirement: REQ-015
+    query: GetHealthQuery
+    aggregate: StudioShell
+    emits:
+      - HealthReported
+    scenarios:
+      - SCN-015
+    status: Draft
+
+commands:
+  - id: CMD-001
+    name: LoadPackCommand
+    use_case: UC-001
+    fields:
+      - file
+  - id: CMD-002
+    name: ValidatePackCommand
+    use_case: UC-002
+    fields:
+      - parsed
+  - id: CMD-003
+    name: SelectEntityCommand
+    use_case: UC-004
+    fields:
+      - entity_id
+      - entity_kind
+  - id: CMD-004
+    name: RenderGraphCommand
+    use_case: UC-005
+    fields:
+      - pack
+  - id: CMD-005
+    name: RunScenarioLintCommand
+    use_case: UC-007
+    fields:
+      - pack
+  - id: CMD-006
+    name: ApplyStatusFilterCommand
+    use_case: UC-008
+    fields:
+      - status
+  - id: CMD-007
+    name: RememberLastPathCommand
+    use_case: UC-010
+    fields:
+      - path
+  - id: CMD-008
+    name: ToggleThemeCommand
+    use_case: UC-011
+    fields:
+      - target_theme
+  - id: CMD-009
+    name: OpenFilePickerCommand
+    use_case: UC-013
+  - id: CMD-010
+    name: BuildStaticBundleCommand
+    use_case: UC-014
+
+queries:
+  - id: QRY-001
+    name: BrowseRequirementsQuery
+    use_case: UC-003
+    returns:
+      - requirements
+  - id: QRY-002
+    name: ListDanglingReferencesQuery
+    use_case: UC-006
+    returns:
+      - missing_refs
+  - id: QRY-003
+    name: SearchEntitiesQuery
+    use_case: UC-009
+    returns:
+      - matches
+  - id: QRY-004
+    name: ShowEmptyStateQuery
+    use_case: UC-012
+    returns:
+      - hint
+  - id: QRY-005
+    name: GetHealthQuery
+    use_case: UC-015
+    returns:
+      - status
+
+aggregates:
+  - id: AGG-001
+    name: PackDocument
+    context: BC-001
+    invariants:
+      - "Loaded pack must conform to the canonical pack schema before any view is shown."
+      - "Entity references are resolved against the in-memory model, never the source string."
+  - id: AGG-002
+    name: ReferenceGraph
+    context: BC-002
+    invariants:
+      - "Every edge points at either a declared entity or a synthetic missing node."
+  - id: AGG-003
+    name: LintReport
+    context: BC-002
+    invariants:
+      - "Every finding carries the scenario id and the rule that produced it."
+  - id: AGG-004
+    name: StudioShell
+    context: BC-003
+    invariants:
+      - "Preferences persist in browser storage; cleared storage resolves to defaults."
+
+events:
+  - id: EVT-001
+    name: PackLoaded
+    type: domain
+    producer: PackDocument
+    consumers:
+      - ReferenceGraph
+      - LintReport
+    payload:
+      - pack_id
+      - loaded_at
+  - id: EVT-002
+    name: PackValidationFailed
+    type: domain
+    producer: PackDocument
+    consumers:
+      - StudioShell
+    payload:
+      - error_message
+      - failed_at
+  - id: EVT-003
+    name: RequirementsListed
+    type: domain
+    producer: PackDocument
+    consumers:
+      - StudioShell
+    payload:
+      - total
+      - listed_at
+  - id: EVT-004
+    name: EntitySelected
+    type: domain
+    producer: PackDocument
+    consumers:
+      - StudioShell
+    payload:
+      - entity_id
+      - selected_at
+  - id: EVT-005
+    name: GraphRendered
+    type: domain
+    producer: ReferenceGraph
+    consumers:
+      - StudioShell
+    payload:
+      - node_count
+      - rendered_at
+  - id: EVT-006
+    name: DanglingReferencesDetected
+    type: domain
+    producer: ReferenceGraph
+    consumers:
+      - StudioShell
+    payload:
+      - missing_count
+      - detected_at
+  - id: EVT-007
+    name: LintCompleted
+    type: domain
+    producer: LintReport
+    consumers:
+      - StudioShell
+    payload:
+      - findings_count
+      - completed_at
+  - id: EVT-008
+    name: StatusFilterApplied
+    type: domain
+    producer: PackDocument
+    consumers:
+      - StudioShell
+    payload:
+      - status
+      - applied_at
+  - id: EVT-009
+    name: SearchExecuted
+    type: domain
+    producer: PackDocument
+    consumers:
+      - StudioShell
+    payload:
+      - query
+      - executed_at
+  - id: EVT-010
+    name: LastPathRemembered
+    type: domain
+    producer: StudioShell
+    consumers:
+      - StudioShell
+    payload:
+      - path
+      - remembered_at
+  - id: EVT-011
+    name: ThemeToggled
+    type: domain
+    producer: StudioShell
+    consumers:
+      - StudioShell
+    payload:
+      - theme
+      - toggled_at
+  - id: EVT-012
+    name: EmptyStateShown
+    type: domain
+    producer: StudioShell
+    consumers:
+      - StudioShell
+    payload:
+      - shown_at
+  - id: EVT-013
+    name: PickerOpened
+    type: domain
+    producer: StudioShell
+    consumers:
+      - StudioShell
+    payload:
+      - opened_at
+  - id: EVT-014
+    name: StaticBundleProduced
+    type: domain
+    producer: StudioShell
+    consumers:
+      - StudioShell
+    payload:
+      - artifact_path
+      - produced_at
+  - id: EVT-015
+    name: HealthReported
+    type: domain
+    producer: StudioShell
+    consumers:
+      - StudioShell
+    payload:
+      - status
+      - reported_at
+
+outputs:
+  files:
+    - target: "AI_RULES.md"
+      template: "templates/AI_RULES.md.tpl"
+    - target: "spec.md"
+      template: "templates/spec.md.tpl"
+
+rules:
+  traceability:
+    target: "docs/specs/traceability.md"
+    include_existing_rows: true
+    default_status: "Draft"
+
+scenarios:
+  - id: "SCN-001"
+    requirement_id: REQ-001
+    use_case: UC-001
+    seed: true
+    target: "features/pack-browsing/load_pack.feature"
+    template: "templates/features/pack-browsing/load_pack.feature.tpl"
+    feature: "Open a pack from disk"
+    scenario: "Loading a valid pack.yaml from a file picker"
+    command: LoadPackCommand
+    aggregate: PackDocument
+    events:
+      - PackLoaded
+    technical_artifacts:
+      - "Pack loader adapter"
+      - "PackPicker component"
+    test_artifact: "load_pack.steps"
+    status: "Draft"
+
+  - id: "SCN-002"
+    requirement_id: REQ-002
+    use_case: UC-002
+    seed: true
+    target: "features/pack-browsing/validate_schema.feature"
+    template: "templates/features/pack-browsing/validate_schema.feature.tpl"
+    feature: "Schema validation on load"
+    scenario: "A malformed pack file shows a clear error"
+    command: ValidatePackCommand
+    aggregate: PackDocument
+    events:
+      - PackValidationFailed
+    technical_artifacts:
+      - "Pack schema validator"
+      - "Error banner component"
+    test_artifact: "validate_schema.steps"
+    status: "Draft"
+
+  - id: "SCN-003"
+    requirement_id: REQ-003
+    use_case: UC-003
+    seed: true
+    target: "features/pack-browsing/browse_requirements.feature"
+    template: "templates/features/pack-browsing/browse_requirements.feature.tpl"
+    feature: "Browse requirements"
+    scenario: "Listing every requirement after loading a pack"
+    query: BrowseRequirementsQuery
+    aggregate: PackDocument
+    events:
+      - RequirementsListed
+    technical_artifacts:
+      - "Requirements list view"
+    test_artifact: "browse_requirements.steps"
+    status: "Draft"
+
+  - id: "SCN-004"
+    requirement_id: REQ-004
+    use_case: UC-004
+    seed: true
+    target: "features/pack-browsing/entity_detail.feature"
+    template: "templates/features/pack-browsing/entity_detail.feature.tpl"
+    feature: "Entity detail panel"
+    scenario: "Inspecting a use case"
+    command: SelectEntityCommand
+    aggregate: PackDocument
+    events:
+      - EntitySelected
+    technical_artifacts:
+      - "Entity detail panel component"
+    test_artifact: "entity_detail.steps"
+    status: "Draft"
+
+  - id: "SCN-005"
+    requirement_id: REQ-005
+    use_case: UC-005
+    seed: true
+    target: "features/pack-insights/render_graph.feature"
+    template: "templates/features/pack-insights/render_graph.feature.tpl"
+    feature: "Reference graph"
+    scenario: "Rendering the spine of the loaded pack"
+    command: RenderGraphCommand
+    aggregate: ReferenceGraph
+    events:
+      - GraphRendered
+    technical_artifacts:
+      - "Mermaid renderer adapter"
+      - "Graph view component"
+    test_artifact: "render_graph.steps"
+    status: "Draft"
+
+  - id: "SCN-006"
+    requirement_id: REQ-006
+    use_case: UC-006
+    seed: true
+    target: "features/pack-insights/dangling_references.feature"
+    template: "templates/features/pack-insights/dangling_references.feature.tpl"
+    feature: "Dangling reference highlighting"
+    scenario: "A use case points at a missing event"
+    query: ListDanglingReferencesQuery
+    aggregate: ReferenceGraph
+    events:
+      - DanglingReferencesDetected
+    technical_artifacts:
+      - "Reference graph builder"
+      - "Diagnostics panel component"
+    test_artifact: "dangling_references.steps"
+    status: "Draft"
+
+  - id: "SCN-007"
+    requirement_id: REQ-007
+    use_case: UC-007
+    seed: true
+    target: "features/pack-insights/scenario_lint.feature"
+    template: "templates/features/pack-insights/scenario_lint.feature.tpl"
+    feature: "Scenario-quality findings"
+    scenario: "A scenario with no Then step is flagged"
+    command: RunScenarioLintCommand
+    aggregate: LintReport
+    events:
+      - LintCompleted
+    technical_artifacts:
+      - "Scenario lint engine"
+      - "Lint findings list component"
+    test_artifact: "scenario_lint.steps"
+    status: "Draft"
+
+  - id: "SCN-008"
+    requirement_id: REQ-008
+    use_case: UC-008
+    seed: true
+    target: "features/pack-browsing/filter_by_status.feature"
+    template: "templates/features/pack-browsing/filter_by_status.feature.tpl"
+    feature: "Filter requirements"
+    scenario: "Showing only Draft requirements"
+    command: ApplyStatusFilterCommand
+    aggregate: PackDocument
+    events:
+      - StatusFilterApplied
+    technical_artifacts:
+      - "Status filter component"
+    test_artifact: "filter_by_status.steps"
+    status: "Draft"
+
+  - id: "SCN-009"
+    requirement_id: REQ-009
+    use_case: UC-009
+    seed: true
+    target: "features/pack-browsing/search_entities.feature"
+    template: "templates/features/pack-browsing/search_entities.feature.tpl"
+    feature: "Search"
+    scenario: "Searching by id substring"
+    query: SearchEntitiesQuery
+    aggregate: PackDocument
+    events:
+      - SearchExecuted
+    technical_artifacts:
+      - "Entity search index"
+      - "Search bar component"
+    test_artifact: "search_entities.steps"
+    status: "Draft"
+
+  - id: "SCN-010"
+    requirement_id: REQ-010
+    use_case: UC-010
+    seed: true
+    target: "features/studio-shell/remember_last_path.feature"
+    template: "templates/features/studio-shell/remember_last_path.feature.tpl"
+    feature: "Remember the last pack"
+    scenario: "The studio re-opens with the last pack hint"
+    command: RememberLastPathCommand
+    aggregate: StudioShell
+    events:
+      - LastPathRemembered
+    technical_artifacts:
+      - "Preferences storage adapter"
+    test_artifact: "remember_last_path.steps"
+    status: "Draft"
+
+  - id: "SCN-011"
+    requirement_id: REQ-011
+    use_case: UC-011
+    seed: true
+    target: "features/studio-shell/theme_toggle.feature"
+    template: "templates/features/studio-shell/theme_toggle.feature.tpl"
+    feature: "Theme toggle"
+    scenario: "Toggling to dark mode"
+    command: ToggleThemeCommand
+    aggregate: StudioShell
+    events:
+      - ThemeToggled
+    technical_artifacts:
+      - "Theme toggle component"
+    test_artifact: "theme_toggle.steps"
+    status: "Draft"
+
+  - id: "SCN-012"
+    requirement_id: REQ-012
+    use_case: UC-012
+    seed: true
+    target: "features/studio-shell/empty_state.feature"
+    template: "templates/features/studio-shell/empty_state.feature.tpl"
+    feature: "Empty state"
+    scenario: "First-time visitor sees a hint"
+    query: ShowEmptyStateQuery
+    aggregate: StudioShell
+    events:
+      - EmptyStateShown
+    technical_artifacts:
+      - "Empty state component"
+    test_artifact: "empty_state.steps"
+    status: "Draft"
+
+  - id: "SCN-013"
+    requirement_id: REQ-013
+    use_case: UC-013
+    seed: true
+    target: "features/studio-shell/keyboard_shortcut.feature"
+    template: "templates/features/studio-shell/keyboard_shortcut.feature.tpl"
+    feature: "Keyboard shortcut"
+    scenario: "Cmd+O opens the file picker"
+    command: OpenFilePickerCommand
+    aggregate: StudioShell
+    events:
+      - PickerOpened
+    technical_artifacts:
+      - "Keyboard shortcut handler"
+    test_artifact: "keyboard_shortcut.steps"
+    status: "Draft"
+
+  - id: "SCN-014"
+    requirement_id: REQ-014
+    use_case: UC-014
+    seed: true
+    target: "features/studio-shell/static_deployment.feature"
+    template: "templates/features/studio-shell/static_deployment.feature.tpl"
+    feature: "Static deployment"
+    scenario: "The production build serves entirely from static files"
+    command: BuildStaticBundleCommand
+    aggregate: StudioShell
+    events:
+      - StaticBundleProduced
+    technical_artifacts:
+      - "Production build pipeline"
+    test_artifact: "static_deployment.steps"
+    status: "Draft"
+
+  - id: "SCN-015"
+    requirement_id: REQ-015
+    use_case: UC-015
+    seed: true
+    target: "features/studio-shell/health_endpoint.feature"
+    template: "templates/features/studio-shell/health_endpoint.feature.tpl"
+    feature: "Health"
+    scenario: "The deployment exposes a health JSON"
+    query: GetHealthQuery
+    aggregate: StudioShell
+    events:
+      - HealthReported
+    technical_artifacts:
+      - "Static health.json asset"
+    test_artifact: "health_endpoint.steps"
+    status: "Draft"
